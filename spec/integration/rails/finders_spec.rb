@@ -290,6 +290,30 @@ if ENV["APPRAISAL_INITIALIZED"]
               expect(ids).to eq([author3.id])
             end
           end
+
+          context "with null among other values" do
+            let(:value) { {eq: "null,george"} }
+            let!(:author3) { Legacy::Author.create! }
+
+            before do
+              resource = Class.new(Legacy::AuthorResource) do
+                filter :first_name, :string, blanks: :null
+              end
+              allow(controller).to receive(:resource).and_return(resource)
+            end
+
+            it "returns the records matching any of them" do
+              expect(ids).to eq([author2.id, author3.id])
+            end
+
+            context "that are not null" do
+              let(:value) { {eq: "stephen,george"} }
+
+              it "does not return records with null" do
+                expect(ids).to eq([author1.id, author2.id])
+              end
+            end
+          end
         end
 
         context "nothing" do
@@ -348,6 +372,22 @@ if ENV["APPRAISAL_INITIALIZED"]
 
             it "works" do
               expect(ids).to eq([author1.id, author2.id])
+            end
+          end
+
+          context "with null among other values" do
+            let(:value) { {not_eq: "null,george"} }
+            let!(:author3) { Legacy::Author.create! }
+
+            before do
+              resource = Class.new(Legacy::AuthorResource) do
+                filter :first_name, :string, blanks: :null
+              end
+              allow(controller).to receive(:resource).and_return(resource)
+            end
+
+            it "returns the records matching none of them" do
+              expect(ids).to eq([author1.id])
             end
           end
         end
