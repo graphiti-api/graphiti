@@ -1,5 +1,12 @@
 graphiti changelog
 
+## [2.2.4](https://github.com/graphiti-api/graphiti/compare/v2.2.3...v2.2.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* string filters with null among other values in ActiveRecord ([#556](https://github.com/graphiti-api/graphiti/issues/556)) ([97d0cb4](https://github.com/graphiti-api/graphiti/commit/97d0cb476e3e4f35097c0d4b8b738bc6f3938d8b))
+
 ## [2.2.3](https://github.com/graphiti-api/graphiti/compare/v2.2.2...v2.2.3) (2026-10-30)
 
 
