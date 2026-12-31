@@ -180,13 +180,17 @@ class Graphiti::Deserializer
     method = datum[:method]
     method = method.to_sym if method
 
+    meta = {
+      jsonapi_type: datum[:type],
+      temp_id: temp_id,
+      method: method,
+      payload_path: ["included", included_idx]
+    }
+    # Remember a bare reference before RelationshipPayload defaults the method to :update.
+    meta[:linkage_only] = true if datum[:id] && !temp_id && !method && included_idx.nil?
+
     {
-      meta: {
-        jsonapi_type: datum[:type],
-        temp_id: temp_id,
-        method: method,
-        payload_path: ["included", included_idx]
-      },
+      meta: meta,
       attributes: attributes,
       relationships: relationships
     }
