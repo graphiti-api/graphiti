@@ -1,5 +1,12 @@
 graphiti changelog
 
+## [2.2.5](https://github.com/graphiti-api/graphiti/compare/v2.2.4...v2.2.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **persistence:** avoid saving a belongs_to record referenced only by ID ([6153de1](https://github.com/graphiti-api/graphiti/commit/6153de1ad8e74a651d389d27d1bdedf48e8e8f9e))
+
 ## [2.2.4](https://github.com/graphiti-api/graphiti/compare/v2.2.3...v2.2.4) (2026-12-27)
 
 
