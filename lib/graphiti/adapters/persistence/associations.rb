@@ -6,8 +6,11 @@ module Graphiti
           parents = [].tap do |processed|
             persistence.iterate(only: [:polymorphic_belongs_to, :belongs_to]) do |x|
               id = x.dig(:attributes, :id)
-              x[:object] = x[:resource]
-                .persist_with_relationships(x[:meta], x[:attributes], x[:relationships])
+              x[:object] = if x[:meta][:linkage_only]
+                x[:resource].class._find(id: id).data
+              else
+                x[:resource].persist_with_relationships(x[:meta], x[:attributes], x[:relationships])
+              end
               processed << x
             rescue Graphiti::Errors::RecordNotFound
               if Graphiti.config.raise_on_missing_sidepost

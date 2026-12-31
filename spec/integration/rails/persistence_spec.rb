@@ -1018,6 +1018,33 @@ if ENV["APPRAISAL_INITIALIZED"]
           employee = Employee.first
           expect(employee.classification).to eq(classification)
         end
+
+        context "when the existing classification no longer passes validation" do
+          before do
+            Classification.validates :description, exclusion: {in: ["senior"]}
+          end
+
+          after do
+            Classification.clear_validators!
+          end
+
+          it "links by id without saving the classification" do
+            expect { make_request }.to change { Employee.count }.by(1)
+            expect(Employee.first.classification).to eq(classification)
+          end
+
+          it "still validates an explicit update without attributes" do
+            payload[:data][:relationships][:classification][:data][:method] = "update"
+            expect { make_request }.not_to change { Employee.count }
+            expect(json["errors"].first["detail"]).to eq("Description is reserved")
+          end
+
+          it "still validates a matching included resource without an explicit method" do
+            payload[:included] = [{type: "classifications", id: classification.id.to_s}]
+            expect { make_request }.not_to change { Employee.count }
+            expect(json["errors"].first["detail"]).to eq("Description is reserved")
+          end
+        end
       end
 
       context "when associating to a nonexistant record" do
