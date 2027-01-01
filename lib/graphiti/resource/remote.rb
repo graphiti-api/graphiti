@@ -31,6 +31,21 @@ module Graphiti
         raise Errors::RemoteWrite.new(self.class)
       end
 
+      def stat(attribute, calculation)
+        function = super
+        # Keep custom calculations. Only replace the null adapter's no-ops.
+        return function unless function.is_a?(Method) && function.owner == Adapters::Null
+
+        # Stats::Payload passes the resolved data to four-argument calculations.
+        ->(_scope, _model_attribute, _context, data) {
+          if data.is_a?(Adapters::GraphitiAPI::ResponseMetadata)
+            stats = data.meta[:stats]
+            values = stats[attribute.to_sym] if stats.is_a?(Hash)
+            values[calculation.to_sym] if values.is_a?(Hash)
+          end
+        }
+      end
+
       def before_resolve(scope, query)
         scope[:params] = Util::RemoteParams.generate(self, query, scope[:foreign_key])
         scope

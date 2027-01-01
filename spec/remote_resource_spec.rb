@@ -298,6 +298,12 @@ RSpec.describe "remote resources" do
       end
     end
 
+    it "keeps response metadata on the collection" do
+      response[:meta] = {page: {next: 2}}
+      expect(query.meta).to eq(page: {next: 2})
+      expect(JSON.parse(query.to_jsonapi)["meta"]).to eq("page" => {"next" => 2})
+    end
+
     context "when passed statistic" do
       before do
         params[:stats] = {total: "count"}
@@ -306,6 +312,44 @@ RSpec.describe "remote resources" do
       it "queries correctly" do
         assert_params("page[size]=999&stats[total]=count")
       end
+
+      it "uses the remote total even when the current page is empty" do
+        response[:data] = []
+        response[:meta] = {stats: {total: {count: 42}}, page: 5}
+        expect(Faraday).to receive(:get).once.and_return(response_object)
+
+        expect(query.stats).to eq(total: {count: 42})
+        expect(query.meta).to eq(response[:meta])
+        expect(JSON.parse(query.to_jsonapi)["meta"]).to eq(response[:meta].deep_stringify_keys)
+      end
+
+      it "keeps a custom calculation even if the response includes a count" do
+        klass.stat :total do
+          count { 7 }
+        end
+        response[:meta] = {stats: {total: {count: 42}}}
+
+        expect(query.stats).to eq(total: {count: 7})
+      end
+
+      it "does not reuse metadata when the next response omits it" do
+        first = double(body: response.merge(meta: {stats: {total: {count: 0}}}).to_json)
+        expect(Faraday).to receive(:get).twice.and_return(first, response_object)
+        query.data
+        other = klass.all(params)
+
+        expect(other.meta).to eq({})
+        expect(other.stats).to eq(total: {count: nil})
+        expect(query.stats).to eq(total: {count: 0})
+      end
+    end
+
+    it "reads configured calculations from the remote response" do
+      klass.stat age: [:sum, :average]
+      params[:stats] = {age: "sum,average"}
+      response[:meta] = {stats: {age: {sum: 36, average: 18}}}
+
+      expect(query.stats).to eq(age: {sum: 36, average: 18})
     end
 
     context "when passed includes" do
