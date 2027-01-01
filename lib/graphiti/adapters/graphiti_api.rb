@@ -1,6 +1,10 @@
 module Graphiti
   module Adapters
     class GraphitiAPI < ::Graphiti::Adapters::Null
+      module ResponseMetadata
+        attr_accessor :meta
+      end
+
       def base_scope(model)
         {}
       end
@@ -14,6 +18,9 @@ module Graphiti
           handle_remote_error(url, json)
         else
           models = json["data"].map { |d| build_entity(json, d) }
+          if json["meta"].is_a?(Hash)
+            models.extend(ResponseMetadata).meta = json["meta"].deep_symbolize_keys
+          end
           Util::RemoteSerializer.for(resource.class.serializer, models)
           models
         end
